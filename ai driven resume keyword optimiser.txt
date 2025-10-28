@@ -1,0 +1,52 @@
+# AI-Driven Resume Keyword Optimiser
+# Author: Sameem Ahmad
+# Description: Analyses your CV text and a job description, then highlights missing keywords.
+# Uses TF-IDF & cosine similarity to measure how well your CV matches the job requirements.
+
+import re
+import pandas as pd
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+# === 1. Clean and Preprocess Text ===
+def clean_text(text):
+    text = text.lower()
+    text = re.sub(r'[^a-zA-Z0-9\s]', '', text)
+    return text
+
+# === 2. Compare CV and Job Description ===
+def compare_texts(cv_text, job_text):
+    texts = [cv_text, job_text]
+    tfidf = TfidfVectorizer(stop_words='english')
+    tfidf_matrix = tfidf.fit_transform(texts)
+    similarity_score = cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:2])[0][0]
+    return round(similarity_score * 100, 2)
+
+# === 3. Find Missing Keywords ===
+def find_missing_keywords(cv_text, job_text):
+    cv_words = set(cv_text.lower().split())
+    job_words = set(job_text.lower().split())
+    missing = [word for word in job_words if word not in cv_words and len(word) > 3]
+    return missing[:20]  # Show top 20 missing keywords
+
+# === 4. Run the Tool ===
+if __name__ == "__main__":
+    print("=== AI-Driven Resume Keyword Optimiser ===\n")
+
+    # --- Sample Input (You can edit these) ---
+    cv_text = """Aspiring software engineer skilled in Python, Power BI, and data automation.
+    Experienced with APIs, pandas, and developing analytics dashboards for trading insights."""
+    
+    job_text = """We are looking for a data-driven software engineer with experience in Python,
+    SQL, APIs, data visualisation, and automation. Experience with AI tools and version control is desirable."""
+
+    # --- Process ---
+    cv_clean = clean_text(cv_text)
+    job_clean = clean_text(job_text)
+
+    score = compare_texts(cv_clean, job_clean)
+    missing = find_missing_keywords(cv_clean, job_clean)
+
+    print(f"CV-to-Job Match Score: {score}%")
+    print("\nTop Missing Keywords:")
+    print(", ".join(missing))
